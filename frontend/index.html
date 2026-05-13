@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>India Location Selector</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    select:hover, input:hover {
+      border-color: #4facfe;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      padding: 8px;
+      margin: 5px 0;
+      background: #f1f1f1;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+
+    li:hover {
+      background: #4facfe;
+      color: white;
+      cursor: pointer;
+    }
+
+    .section {
+      margin-top: 20px;
+    }
+
+    .dropdowns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🌍 India Location Selector</h2>
+
+  <div class="dropdowns">
+    <select id="state"></select>
+    <select id="district"></select>
+    <select id="subdistrict"></select>
+    <select id="village"></select>
+  </div>
+
+  <div class="section">
+    <h3>🔍 Search Village</h3>
+    <input type="text" id="search" placeholder="Type village name..." />
+    <ul id="results"></ul>
+  </div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000";
+const HEADERS = {
+  "X-API-Key": "test_api_key_123"
+};
+
+// ✅ Load states
+fetch(`${API}/v1/states`, { headers: HEADERS })
+  .then(res => res.json())
+  .then(result => {
+    const state = document.getElementById("state");
+    state.innerHTML = "<option>Select State</option>";
+
+    result.data.forEach(s => { // ✅ FIXED
+      state.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+  });
+
+// ✅ Load districts
+document.getElementById("state").addEventListener("change", function () {
+  fetch(`${API}/v1/states/${this.value}/districts`, { headers: HEADERS })
+    .then(res => res.json())
+    .then(result => {
+      const district = document.getElementById("district");
+      district.innerHTML = "<option>Select District</option>";
+
+      result.data.forEach(d => { // ✅ FIXED
+        district.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+      });
+    });
+});
+
+// ✅ Load subdistricts
+document.getElementById("district").addEventListener("change", function () {
+  fetch(`${API}/v1/districts/${this.value}/subdistricts`, { headers: HEADERS })
+    .then(res => res.json())
+    .then(result => {
+      const sub = document.getElementById("subdistrict");
+      sub.innerHTML = "<option>Select Subdistrict</option>";
+
+      result.data.forEach(s => { // ✅ FIXED
+        sub.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+      });
+    });
+});
+
+// ✅ Load villages
+document.getElementById("subdistrict").addEventListener("change", function () {
+  fetch(`${API}/v1/subdistricts/${this.value}/villages`, { headers: HEADERS })
+    .then(res => res.json())
+    .then(result => {
+      const village = document.getElementById("village");
+      village.innerHTML = "<option>Select Village</option>";
+
+      result.data.forEach(v => { // ✅ FIXED
+        village.innerHTML += `<option>${v.name}</option>`;
+      });
+    });
+});
+
+// ✅ Search villages
+document.getElementById("search").addEventListener("input", function () {
+  fetch(`${API}/v1/villages/search?q=${this.value}`, { headers: HEADERS })
+    .then(res => res.json())
+    .then(result => {
+      const results = document.getElementById("results");
+      results.innerHTML = "";
+
+      result.data.forEach(v => { // ✅ FIXED
+        results.innerHTML += `<li>${v.name}</li>`;
+      });
+    });
+});
+</script>
+
+</body>
+</html>
